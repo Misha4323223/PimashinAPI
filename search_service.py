@@ -123,18 +123,20 @@ class SearchService:
             # Always use Russian region to get Russian results
             region = 'ru-ru'
             
-            # Force Russian language results for ALL queries by adding site filters
-            enhanced_query = f'{query} (site:ru OR site:рф OR lang:ru)'
+            # For fresh content, add time filter and Russian sites
+            enhanced_query = f'{query} (site:ru OR site:рф OR site:lenta.ru OR site:ria.ru OR site:tass.ru)'
             
             self.logger.info(f"Enhanced query for DDG: {enhanced_query}")
             
             with DDGS() as ddgs:
+                # Для русских запросов ищем свежий контент за последний день
+                timelimit = 'd' if self._is_russian_query(query) else None
                 search_results = list(ddgs.text(
                     keywords=enhanced_query,
                     region=region,
                     safesearch=safesearch,
                     max_results=max_results,
-                    timelimit=None,
+                    timelimit=timelimit,
                     backend='lite'
                 ))
             

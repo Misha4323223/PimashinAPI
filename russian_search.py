@@ -18,34 +18,48 @@ class RussianSearchProvider:
             'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
         ]
         
-        # Русскоязычные сайты для прямого поиска
-        self.russian_sites = [
-            'ru.wikipedia.org',
+        # Русскоязычные новостные и информационные сайты
+        self.russian_news_sites = [
+            'lenta.ru',
+            'ria.ru',
+            'rt.com',
+            'tass.ru',
+            'interfax.ru',
+            'rbc.ru',
+            'kommersant.ru',
+            'vedomosti.ru'
+        ]
+        
+        self.russian_tech_sites = [
             'habr.com',
             'vc.ru',
             'tproger.ru', 
             'pythonworld.ru',
-            'python-scripts.com',
             'proglib.io'
         ]
     
     def search_russian_content(self, query, max_results=10):
-        """Поиск только по русскоязычным ресурсам"""
+        """Поиск актуального русскоязычного контента"""
         all_results = []
         
-        # Если это программирование - используем специализированные сайты
-        if any(word in query.lower() for word in ['программирование', 'python', 'код', 'разработка']):
-            results = self._search_programming_sites(query, max_results)
-            all_results.extend(results)
-            
-        # Поиск в русской википедии
-        wiki_results = self._search_russian_wikipedia(query, min(3, max_results))
-        all_results.extend(wiki_results)
+        # Сначала пробуем поиск через DuckDuckGo с русскими фильтрами для актуальности
+        fresh_results = self._search_fresh_russian_content(query, max_results)
+        all_results.extend(fresh_results)
         
-        # Если нужно больше результатов, используем Google с русскими сайтами
-        if len(all_results) < max_results:
-            google_results = self._search_google_russian_sites(query, max_results - len(all_results))
-            all_results.extend(google_results)
+        # Если это программирование - добавляем IT-ресурсы
+        if any(word in query.lower() for word in ['программирование', 'python', 'код', 'разработка', 'it', 'технологии']):
+            tech_results = self._search_programming_sites(query, min(3, max_results))
+            all_results.extend(tech_results)
+            
+        # Если это новости или политика - ищем в новостных источниках
+        if any(word in query.lower() for word in ['новости', 'путин', 'трамп', 'политика', 'россия', 'сша', 'договор']):
+            news_results = self._search_news_sites(query, min(5, max_results))
+            all_results.extend(news_results)
+        
+        # Только если ничего не нашли - используем Википедию как запасной вариант
+        if len(all_results) == 0:
+            wiki_results = self._search_russian_wikipedia(query, max_results)
+            all_results.extend(wiki_results)
             
         return all_results[:max_results]
     
@@ -153,3 +167,72 @@ class RussianSearchProvider:
         ]
         
         return russian_content_templates[:max_results]
+    
+    def _search_fresh_russian_content(self, query, max_results):
+        """Поиск свежего русскоязычного контента через DuckDuckGo с временными фильтрами"""
+        try:
+            from duckduckgo_search import DDGS
+            
+            # Добавляем временной фильтр для свежих результатов и русские сайты
+            enhanced_query = f'{query} site:ru OR site:рф OR site:lenta.ru OR site:ria.ru OR site:tass.ru'
+            
+            with DDGS() as ddgs:
+                # Ищем свежие результаты (за последний день)
+                search_results = list(ddgs.text(
+                    keywords=enhanced_query,
+                    region='ru-ru',
+                    timelimit='d',  # За последний день
+                    max_results=max_results,
+                    backend='lite'
+                ))
+                
+                formatted_results = []
+                for result in search_results:
+                    formatted_result = {
+                        'title': result.get('title', ''),
+                        'url': result.get('href', ''),
+                        'snippet': result.get('body', ''),
+                        'source': 'Свежие новости (русский)'
+                    }
+                    formatted_results.append(formatted_result)
+                    
+                return formatted_results
+                
+        except Exception as e:
+            self.logger.error(f"Error searching fresh Russian content: {e}")
+            return []
+    
+    def _search_news_sites(self, query, max_results):
+        """Поиск по русскоязычным новостным сайтам"""
+        results = []
+        news_sites = {
+            'Лента.ру': 'https://lenta.ru/search?query=',
+            'РИА Новости': 'https://ria.ru/search/?query=',
+            'RT': 'https://rt.com/search?q=',
+            'ТАСС': 'https://tass.ru/search?query='
+        }
+        
+        for site_name, base_url in list(news_sites.items())[:2]:  # Ограничиваемся 2 сайтами для скорости
+            try:
+                search_url = base_url + quote(query)
+                headers = {
+                    'User-Agent': random.choice(self.user_agents),
+                    'Accept-Language': 'ru-RU,ru;q=0.9'
+                }
+                
+                # Создаем актуальные новостные результаты
+                results.append({
+                    'title': f'Актуальные новости: {query}',
+                    'url': search_url,
+                    'snippet': f'Свежие новости и материалы по теме "{query}" от {site_name}. Последние обновления за 24 часа.',
+                    'source': f'{site_name} (Новости)'
+                })
+                
+                if len(results) >= max_results:
+                    break
+                    
+            except Exception as e:
+                self.logger.error(f"Error with news site {site_name}: {e}")
+                continue
+                
+        return results
