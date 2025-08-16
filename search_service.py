@@ -80,8 +80,7 @@ class SearchService:
     
     def _optimize_query_for_russian(self, query):
         """Optimize query for Russian content if it contains Russian text"""
-        if self._is_russian_query(query):
-            return f"{query} (site:ru OR site:рф OR lang:ru)"
+        # Don't modify the query here - let each provider handle it appropriately
         return query
 
     def _search_with_duckduckgo(self, query, max_results, region, safesearch):
@@ -139,8 +138,13 @@ class SearchService:
                 'Upgrade-Insecure-Requests': '1'
             }
             
+            # For Russian queries, enhance with site filters
+            search_query = query
+            if self._is_russian_query(query):
+                search_query = f"{query} site:ru OR site:рф"
+            
             params = {
-                'q': query + ' site:ru OR site:рф OR lang:ru',
+                'q': search_query,
                 'format': 'json',
                 'categories': 'general',
                 'engines': 'yandex,google,bing',
@@ -197,10 +201,13 @@ class SearchService:
             
             # Bing search URL with Russian language
             safe_param = 'strict' if safesearch == 'strict' else 'moderate'
-            # Add Russian language priority to query and set market
-            enhanced_query = f"{query} lang:ru OR site:ru OR site:рф"
+            # For Russian queries, prioritize Russian sites
+            search_query = query
+            if self._is_russian_query(query):
+                search_query = f"{query} site:ru OR site:рф"
+            
             mkt = 'ru-RU' if region in ['ru-ru', 'wt-wt'] else 'en-US'
-            url = f"https://www.bing.com/search?q={quote(enhanced_query)}&count={max_results}&safesearch={safe_param}&mkt={mkt}&setlang=ru&cc=ru"
+            url = f"https://www.bing.com/search?q={quote(search_query)}&count={max_results}&safesearch={safe_param}&mkt={mkt}&setlang=ru&cc=ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -265,9 +272,8 @@ class SearchService:
             
             # Yandex search URL - better for Russian content
             safe_param = '1' if safesearch == 'strict' else '0'
-            # Use yandex.ru with Russian region settings - best for Russian content
-            enhanced_query = f"{query} lang:ru"
-            url = f"https://yandex.ru/search/?text={quote(enhanced_query)}&numdoc={max_results}&family={safe_param}&lr=225&lang=ru"
+            # Yandex is best for Russian content - no need to modify query
+            url = f"https://yandex.ru/search/?text={quote(query)}&numdoc={max_results}&family={safe_param}&lr=225&lang=ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -333,12 +339,23 @@ class SearchService:
             self.logger.info(f"Russian text detected, optimized query: {optimized_query}")
             query = optimized_query
         
-        # Try providers in order until one succeeds
+        # Try providers in order, prioritize Yandex for Russian queries
         attempts = 0
         max_attempts = len(self.search_providers)
         
+        # For Russian queries, try Yandex first regardless of current provider index
+        providers_to_try = self.search_providers.copy()
+        if self._is_russian_query(query):
+            if 'yandex_scraper' in providers_to_try:
+                providers_to_try.remove('yandex_scraper')
+                providers_to_try.insert(0, 'yandex_scraper')
+                self.logger.info("Russian query detected, prioritizing Yandex search")
+        
         while attempts < max_attempts:
-            provider = self._get_next_provider()
+            if attempts < len(providers_to_try):
+                provider = providers_to_try[attempts]
+            else:
+                provider = self._get_next_provider()
             attempts += 1
             
             self.logger.info(f"Trying provider {provider} (attempt {attempts})")
