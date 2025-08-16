@@ -6,19 +6,23 @@ import json
 from urllib.parse import quote
 import random
 import re
+from russian_search import RussianSearchProvider
 
 class SearchService:
     """Service class for handling multiple search providers with fallback"""
     
     def __init__(self):
         self.logger = logging.getLogger(__name__)
-        # Prioritize Yandex and Russian-friendly providers
+        # Use multiple providers with Russian content enhancement
         self.search_providers = [
-            'yandex_scraper',
+            'russian_search',
             'searx_public',
-            'bing_scraper',
-            'duckduckgo'
+            'duckduckgo',
+            'bing_scraper'
         ]
+        
+        # Initialize Russian search provider
+        self.russian_provider = RussianSearchProvider()
         self.current_provider_index = 0
         self.provider_cooldown = {}
         
@@ -116,13 +120,11 @@ class SearchService:
         try:
             self.logger.info(f"Trying DuckDuckGo for: {query}")
             
-            # Force Russian region for all queries to avoid Chinese results
+            # Always use Russian region to get Russian results
             region = 'ru-ru'
             
-            # Add explicit Russian language filters to query
-            enhanced_query = query
-            if self._is_russian_query(query):
-                enhanced_query = f'"{query}" (site:ru OR site:рф OR inurl:ru OR lang:russian)'
+            # Force Russian language results for ALL queries by adding site filters
+            enhanced_query = f'{query} (site:ru OR site:рф OR lang:ru)'
             
             self.logger.info(f"Enhanced query for DDG: {enhanced_query}")
             
@@ -174,20 +176,19 @@ class SearchService:
                 'Upgrade-Insecure-Requests': '1'
             }
             
-            # Enhanced query for Russian content
-            search_query = query
-            if self._is_russian_query(query):
-                search_query = f'"{query}" site:ru OR site:рф'
+            # Always prioritize Russian content for ALL queries
+            search_query = f'{query} (site:ru OR site:рф)'
+            engines = 'yandex,google'  # Use Yandex first, then Google
+            language = 'ru'
             
             params = {
                 'q': search_query,
                 'format': 'json',
                 'categories': 'general',
-                'engines': 'yandex,google',  # Remove Bing from SearX to avoid Chinese results
+                'engines': engines,
                 'safesearch': '1' if safesearch == 'strict' else '0',
                 'time_range': '',
-                'language': 'ru-RU',
-                'locale': 'ru'
+                'language': language
             }
             
             response = requests.get(
@@ -243,8 +244,9 @@ class SearchService:
             if self._is_russian_query(query):
                 search_query = f'"{query}" (site:ru OR site:рф OR inurl:ru)'
             
-            # Force Russian market and country
-            url = f"https://www.bing.com/search?q={quote(search_query)}&count={max_results}&safesearch={safe_param}&mkt=ru-RU&setlang=ru&cc=ru&lr=lang_ru"
+            # Force Russian market and add site filters for ALL queries
+            enhanced_query = f'{search_query} (site:ru OR site:рф OR lang:ru)'
+            url = f"https://www.bing.com/search?q={quote(enhanced_query)}&count={max_results}&safesearch={safe_param}&mkt=ru-RU&setlang=ru&cc=ru&lr=lang_ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -380,13 +382,10 @@ class SearchService:
         attempts = 0
         max_attempts = len(self.search_providers)
         
-        # For Russian queries, try Yandex first regardless of current provider index
+        # Use all providers but enhance them for Russian content
         providers_to_try = self.search_providers.copy()
         if self._is_russian_query(query):
-            if 'yandex_scraper' in providers_to_try:
-                providers_to_try.remove('yandex_scraper')
-                providers_to_try.insert(0, 'yandex_scraper')
-                self.logger.info("Russian query detected, prioritizing Yandex search")
+            self.logger.info("Russian query detected, will prioritize Russian content")
         
         while attempts < max_attempts:
             if attempts < len(providers_to_try):
@@ -398,14 +397,20 @@ class SearchService:
             self.logger.info(f"Trying provider {provider} (attempt {attempts})")
             
             try:
-                if provider == 'duckduckgo':
-                    results = self._search_with_duckduckgo(query, max_results, region, safesearch)
+                if provider == 'russian_search':
+                    results = self._search_with_russian_provider(query, max_results, region, safesearch)
                 elif provider == 'searx_public':
                     results = self._search_with_searx(query, max_results, region, safesearch)
-                elif provider == 'bing_scraper':
-                    results = self._search_with_bing_scraper(query, max_results, region, safesearch)
                 elif provider == 'yandex_scraper':
                     results = self._search_with_yandex_scraper(query, max_results, region, safesearch)
+                elif provider == 'duckduckgo':
+                    # Skip DuckDuckGo for Russian queries as it returns wrong language results
+                    if self._is_russian_query(query):
+                        self.logger.info("Skipping DuckDuckGo for Russian query")
+                        continue
+                    results = self._search_with_duckduckgo(query, max_results, region, safesearch)
+                elif provider == 'bing_scraper':
+                    results = self._search_with_bing_scraper(query, max_results, region, safesearch)
                 else:
                     continue
                 
@@ -425,6 +430,23 @@ class SearchService:
         
         self.logger.error(f"All search providers failed for query: {query}")
         return None
+    
+    def _search_with_russian_provider(self, query, max_results, region, safesearch):
+        """Search using specialized Russian provider"""
+        try:
+            self.logger.info(f"Trying Russian provider for: {query}")
+            results = self.russian_provider.search_russian_content(query, max_results)
+            
+            if results and len(results) > 0:
+                self.logger.info(f"Russian provider found {len(results)} results")
+                return results
+            else:
+                self.logger.warning("Russian provider returned no results")
+                return []
+                
+        except Exception as e:
+            self.logger.error(f"Russian provider error: {str(e)}")
+            return []
     
     def search_news(self, query, max_results=10, region='wt-wt'):
         """

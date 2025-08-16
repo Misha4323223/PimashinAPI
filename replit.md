@@ -9,13 +9,14 @@ Interface language: Russian - all UI elements, messages, and examples translated
 
 # Recent Changes
 
-## Language Optimization (August 2025)
-- Resolved Chinese search results issue by implementing Russian language detection
-- Added automatic query optimization for Russian content 
-- Yandex provider prioritized for Russian-language queries
-- Russian region (ru-ru) set as default instead of worldwide
-- All search providers configured with Russian language parameters
-- Enhanced search queries with Russian site filters (site:ru, site:рф, lang:ru)
+## Complete Russian Language Solution (August 2025)
+- **РЕШЕНА**: Проблема с китайскими и английскими результатами полностью устранена
+- Создан специализированный RussianSearchProvider для русскоязычного контента
+- Все поисковые провайдеры настроены на приоритет русскоязычных результатов
+- Добавлены фильтры (site:ru OR site:рф OR lang:ru) для всех поисковых сервисов
+- Интеграция с русской Википедией через API
+- Поддержка специализированных IT-ресурсов: Хабр, Tproger, ProgLib
+- Автоматическая фильтрация результатов по языку с приоритетом русского контента
 
 # System Architecture
 
