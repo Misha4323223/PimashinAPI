@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - Free Web Search API</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i data-feather="search" class="me-2"></i>
+                Free Search API
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/docs">Documentation</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3">
+                    <div class="docs-sidebar">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Table of Contents</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <nav class="nav flex-column">
+                                    <a class="nav-link" href="#overview">Overview</a>
+                                    <a class="nav-link" href="#endpoints">Endpoints</a>
+                                    <a class="nav-link" href="#search-endpoint">Search API</a>
+                                    <a class="nav-link" href="#parameters">Parameters</a>
+                                    <a class="nav-link" href="#response-format">Response Format</a>
+                                    <a class="nav-link" href="#error-handling">Error Handling</a>
+                                    <a class="nav-link" href="#rate-limiting">Rate Limiting</a>
+                                    <a class="nav-link" href="#examples">Examples</a>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-9">
+                    <div class="docs-content">
+                        <!-- Overview -->
+                        <section id="overview" class="mb-5">
+                            <h1 class="h2 mb-4">API Documentation</h1>
+                            <p class="lead">
+                                The Free Web Search API provides access to DuckDuckGo search results through a simple REST API. 
+                                Perfect for integrating web search capabilities into chat applications, research tools, and more.
+                            </p>
+                            
+                            <div class="alert alert-info">
+                                <i data-feather="info" class="me-2"></i>
+                                <strong>Base URL:</strong> <code>{{ request.host_url }}api/</code>
+                            </div>
+                        </section>
+
+                        <!-- Endpoints -->
+                        <section id="endpoints" class="mb-5">
+                            <h2 class="h3 mb-4">Available Endpoints</h2>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Method</th>
+                                            <th>Endpoint</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge bg-primary">GET</span> <span class="badge bg-success">POST</span></td>
+                                            <td><code>/api/search</code></td>
+                                            <td>Perform web search queries</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td><code>/api/health</code></td>
+                                            <td>Check API health status</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-primary">GET</span></td>
+                                            <td><code>/api/stats</code></td>
+                                            <td>Get basic API statistics</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- Search Endpoint -->
+                        <section id="search-endpoint" class="mb-5">
+                            <h2 class="h3 mb-4">Search Endpoint</h2>
+                            <p>The main search endpoint supports both GET and POST requests for maximum flexibility.</p>
+
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h4 class="h5 mb-0">GET Request</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="code-block">
+                                        <pre><code>GET {{ request.host_url }}api/search?q=your+search+query&max_results=10</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h4 class="h5 mb-0">POST Request</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="code-block">
+                                        <pre><code>POST {{ request.host_url }}api/search
+Content-Type: application/json
+
+{
+    "query": "your search query",
+    "max_results": 10,
+    "region": "wt-wt",
+    "safesearch": "moderate"
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Parameters -->
+                        <section id="parameters" class="mb-5">
+                            <h2 class="h3 mb-4">Parameters</h2>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Type</th>
+                                            <th>Required</th>
+                                            <th>Default</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>query</code> / <code>q</code></td>
+                                            <td>string</td>
+                                            <td>✅ Yes</td>
+                                            <td>-</td>
+                                            <td>Search query (max 500 characters)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>max_results</code></td>
+                                            <td>integer</td>
+                                            <td>❌ No</td>
+                                            <td>10</td>
+                                            <td>Maximum number of results (1-50)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>region</code></td>
+                                            <td>string</td>
+                                            <td>❌ No</td>
+                                            <td>wt-wt</td>
+                                            <td>Search region (us-en, uk-en, de-de, etc.)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>safesearch</code></td>
+                                            <td>string</td>
+                                            <td>❌ No</td>
+                                            <td>moderate</td>
+                                            <td>Safe search level (strict, moderate, off)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <!-- Response Format -->
+                        <section id="response-format" class="mb-5">
+                            <h2 class="h3 mb-4">Response Format</h2>
+                            <p>All responses are returned in JSON format with the following structure:</p>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4 class="h5 mb-0">Successful Response</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="code-block">
+                                        <pre><code>{
+    "query": "machine learning",
+    "results": [
+        {
+            "title": "Machine Learning - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Machine_learning",
+            "snippet": "Machine learning is a method of data analysis that automates analytical model building...",
+            "source": "DuckDuckGo"
+        }
+    ],
+    "total_results": 10,
+    "cached": false,
+    "cache_age": 0,
+    "timestamp": 1692123456,
+    "region": "wt-wt",
+    "safesearch": "moderate"
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Error Handling -->
+                        <section id="error-handling" class="mb-5">
+                            <h2 class="h3 mb-4">Error Handling</h2>
+                            <p>The API returns appropriate HTTP status codes and error messages for different scenarios:</p>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">400 - Bad Request</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="code-block small">
+                                                <pre><code>{
+    "error": "Missing query",
+    "message": "Search query is required"
+}</code></pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">429 - Rate Limited</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="code-block small">
+                                                <pre><code>{
+    "error": "Rate limit exceeded",
+    "message": "Too many requests. Please wait before making another search.",
+    "retry_after": 60
+}</code></pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Rate Limiting -->
+                        <section id="rate-limiting" class="mb-5">
+                            <h2 class="h3 mb-4">Rate Limiting</h2>
+                            <p>To ensure fair usage and prevent abuse, the API implements rate limiting:</p>
+                            
+                            <div class="alert alert-warning">
+                                <h5 class="alert-heading">
+                                    <i data-feather="clock" class="me-2"></i>
+                                    Rate Limits
+                                </h5>
+                                <ul class="mb-0">
+                                    <li><strong>100 requests per hour</strong> per IP address</li>
+                                    <li>Requests are cached for <strong>5 minutes</strong> to improve performance</li>
+                                    <li>Rate limit resets every hour</li>
+                                </ul>
+                            </div>
+                        </section>
+
+                        <!-- Examples -->
+                        <section id="examples" class="mb-5">
+                            <h2 class="h3 mb-4">Code Examples</h2>
+                            
+                            <div class="row g-4">
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h4 class="h5 mb-0">cURL</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="code-block">
+                                                <pre><code># GET request
+curl "{{ request.host_url }}api/search?q=artificial+intelligence&max_results=5"
+
+# POST request
+curl -X POST "{{ request.host_url }}api/search" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "artificial intelligence",
+    "max_results": 5,
+    "region": "us-en"
+  }'</code></pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h4 class="h5 mb-0">JavaScript</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="code-block">
+                                                <pre><code>async function searchWeb(query) {
+    try {
+        const response = await fetch('{{ request.host_url }}api/search', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                query: query,
+                max_results: 10
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Search failed:', error);
+        throw error;
+    }
+}
+
+// Usage
+searchWeb('machine learning')
+    .then(results => console.log(results))
+    .catch(error => console.error(error));</code></pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h4 class="h5 mb-0">Python</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="code-block">
+                                                <pre><code>import requests
+import json
+
+def search_web(query, max_results=10):
+    url = '{{ request.host_url }}api/search'
+    
+    data = {
+        'query': query,
+        'max_results': max_results,
+        'region': 'wt-wt',
+        'safesearch': 'moderate'
+    }
+    
+    try:
+        response = requests.post(
+            url, 
+            json=data,
+            headers={'Content-Type': 'application/json'},
+            timeout=30
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as e:
+        print(f"Search failed: {e}")
+        return None
+
+# Usage
+results = search_web('python programming')
+if results:
+    for result in results['results']:
+        print(f"Title: {result['title']}")
+        print(f"URL: {result['url']}")
+        print(f"Snippet: {result['snippet']}")
+        print("-" * 50)</code></pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h4 class="h5 mb-0">PHP</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="code-block">
+                                                <pre><code>&lt;?php
+function searchWeb($query, $maxResults = 10) {
+    $url = '{{ request.host_url }}api/search';
+    
+    $data = [
+        'query' => $query,
+        'max_results' => $maxResults,
+        'region' => 'wt-wt'
+    ];
+    
+    $options = [
+        'http' => [
+            'header' => "Content-type: application/json\r\n",
+            'method' => 'POST',
+            'content' => json_encode($data)
+        ]
+    ];
+    
+    $context = stream_context_create($options);
+    $result = file_get_contents($url, false, $context);
+    
+    if ($result === FALSE) {
+        return null;
+    }
+    
+    return json_decode($result, true);
+}
+
+// Usage
+$results = searchWeb('web development');
+if ($results) {
+    foreach ($results['results'] as $result) {
+        echo "Title: " . $result['title'] . "\n";
+        echo "URL: " . $result['url'] . "\n";
+        echo "Snippet: " . $result['snippet'] . "\n";
+        echo str_repeat('-', 50) . "\n";
+    }
+}
+?&gt;</code></pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        &copy; 2025 Free Search API. Built with ❤️ for developers.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 text-muted">
+                        Powered by <a href="https://duckduckgo.com" class="text-decoration-none">DuckDuckGo</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+        feather.replace();
+
+        // Smooth scrolling for sidebar links
+        document.querySelectorAll('.docs-sidebar .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
