@@ -318,3 +318,117 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Нажмите Ctrl+K (Cmd+K на Mac) для фокуса на поиске');
     console.log('Нажмите Escape для очистки результатов');
 });
+
+// GitHub Integration Functions
+function showInstallGuide() {
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.id = 'installModal';
+    modal.innerHTML = `
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🚀 Быстрая установка</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <h6>1. Клонируйте репозиторий:</h6>
+                        <div class="bg-dark p-3 rounded position-relative">
+                            <code>git clone [your-repository-url]</code>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6>2. Установите зависимости:</h6>
+                        <div class="bg-dark p-3 rounded position-relative">
+                            <code>cd free-search-api && pip install Flask Flask-CORS requests duckduckgo-search beautifulsoup4 gunicorn</code>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6>3. Запустите сервер:</h6>
+                        <div class="bg-dark p-3 rounded position-relative">
+                            <code>python main.py</code>
+                        </div>
+                    </div>
+                    <div class="alert alert-success">
+                        <strong>Готово!</strong> Сервис запущен на <code>http://localhost:5000</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    new bootstrap.Modal(modal).show();
+    modal.addEventListener('hidden.bs.modal', () => document.body.removeChild(modal));
+}
+
+function showAPIExamples() {
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.id = 'examplesModal';
+    modal.innerHTML = `
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📋 Примеры интеграции</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#python-tab">Python</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#js-tab">JavaScript</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#curl-tab">cURL</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="python-tab">
+                            <pre class="bg-dark text-light p-3 rounded"><code>import requests
+
+def search(query, max_results=10):
+    response = requests.post('http://localhost:5000/api/search', 
+                           json={'query': query, 'max_results': max_results})
+    return response.json()
+
+# Использование
+results = search("программирование Python")
+for result in results['results']:
+    print(f"Заголовок: {result['title']}")
+    print(f"URL: {result['url']}")
+    print("-" * 50)</code></pre>
+                        </div>
+                        <div class="tab-pane" id="js-tab">
+                            <pre class="bg-dark text-light p-3 rounded"><code>async function search(query, maxResults = 10) {
+    const response = await fetch('http://localhost:5000/api/search', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({query, max_results: maxResults})
+    });
+    return await response.json();
+}
+
+// Использование
+search("веб разработка").then(data => {
+    data.results.forEach(result => {
+        console.log(result.title, result.url);
+    });
+});</code></pre>
+                        </div>
+                        <div class="tab-pane" id="curl-tab">
+                            <pre class="bg-dark text-light p-3 rounded"><code>curl -X POST http://localhost:5000/api/search \\
+  -H "Content-Type: application/json" \\
+  -d '{"query": "машинное обучение", "max_results": 5}'</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    new bootstrap.Modal(modal).show();
+    modal.addEventListener('hidden.bs.modal', () => document.body.removeChild(modal));
+}
