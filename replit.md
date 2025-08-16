@@ -5,6 +5,7 @@ This repository contains a Free Web Search API built with Flask that provides we
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Interface language: Russian - all UI elements, messages, and examples translated to Russian.
 
 # System Architecture
 

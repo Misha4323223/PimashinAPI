@@ -40,7 +40,7 @@ class SearchAPI {
         const safesearch = document.getElementById('safesearch').value;
         
         if (!query) {
-            this.showError('Please enter a search query');
+            this.showError('Пожалуйста, введите поисковый запрос');
             return;
         }
         
@@ -73,7 +73,7 @@ class SearchAPI {
             
         } catch (error) {
             console.error('Search error:', error);
-            this.showError(`Search failed: ${error.message}`);
+            this.showError(`Ошибка поиска: ${error.message}`);
         } finally {
             this.hideLoading();
         }
@@ -81,13 +81,13 @@ class SearchAPI {
     
     displayResults(data) {
         if (!data.results || data.results.length === 0) {
-            this.showError('No results found for your query');
+            this.showError('Результаты не найдены для вашего запроса');
             return;
         }
         
         // Update meta information
-        const cacheStatus = data.cached ? `(cached, ${data.cache_age}s old)` : '(fresh)';
-        this.resultsMeta.textContent = `${data.total_results} results found ${cacheStatus}`;
+        const cacheStatus = data.cached ? `(из кэша, ${data.cache_age}с назад)` : '(свежие)';
+        this.resultsMeta.textContent = `Найдено ${data.total_results} результатов ${cacheStatus}`;
         
         // Clear previous results
         this.searchResults.innerHTML = '';
@@ -146,7 +146,7 @@ class SearchAPI {
         // Disable search button
         const searchBtn = document.getElementById('search-btn');
         searchBtn.disabled = true;
-        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Searching...';
+        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Поиск...';
     }
     
     hideLoading() {
@@ -155,7 +155,7 @@ class SearchAPI {
         // Re-enable search button
         const searchBtn = document.getElementById('search-btn');
         searchBtn.disabled = false;
-        searchBtn.innerHTML = '<i data-feather="search" class="me-2"></i>Search';
+        searchBtn.innerHTML = '<i data-feather="search" class="me-2"></i>Поиск';
         
         // Replace feather icons
         feather.replace();
@@ -167,7 +167,7 @@ class SearchAPI {
         this.searchResults.innerHTML = `
             <div class="alert alert-danger" role="alert">
                 <i data-feather="alert-circle" class="me-2"></i>
-                <strong>Error:</strong> ${this.escapeHtml(message)}
+                <strong>Ошибка:</strong> ${this.escapeHtml(message)}
             </div>
         `;
         
@@ -216,13 +216,13 @@ class HealthChecker {
             const data = await response.json();
             
             if (response.ok && data.status === 'healthy') {
-                this.updateHealthStatus('healthy', 'API is operational');
+                this.updateHealthStatus('healthy', 'API работает нормально');
             } else {
-                this.updateHealthStatus('warning', 'API may be experiencing issues');
+                this.updateHealthStatus('warning', 'API может испытывать проблемы');
             }
         } catch (error) {
             console.warn('Health check failed:', error);
-            this.updateHealthStatus('error', 'API is not responding');
+            this.updateHealthStatus('error', 'API не отвечает');
         }
     }
     
@@ -283,19 +283,19 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add some example queries for demonstration
     const searchInput = document.getElementById('search-query');
     const exampleQueries = [
-        'artificial intelligence',
-        'web development tutorials',
-        'climate change solutions',
-        'machine learning basics',
-        'healthy recipes',
-        'programming languages 2025'
+        'искусственный интеллект',
+        'веб разработка уроки',
+        'изменение климата решения',
+        'машинное обучение основы',
+        'здоровые рецепты',
+        'языки программирования 2025'
     ];
     
     // Set placeholder with rotating examples
     let currentExample = 0;
     setInterval(() => {
         if (searchInput.value === '') {
-            searchInput.placeholder = `Try searching: "${exampleQueries[currentExample]}"`;
+            searchInput.placeholder = `Попробуйте найти: "${exampleQueries[currentExample]}"`;
             currentExample = (currentExample + 1) % exampleQueries.length;
         }
     }, 3000);
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    console.log('Free Search API - Ready to use!');
-    console.log('Press Ctrl+K (Cmd+K on Mac) to focus search input');
-    console.log('Press Escape to clear results');
+    console.log('Бесплатный Поиск API - Готов к использованию!');
+    console.log('Нажмите Ctrl+K (Cmd+K на Mac) для фокуса на поиске');
+    console.log('Нажмите Escape для очистки результатов');
 });

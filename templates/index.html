@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="ru" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free Web Search API - DuckDuckGo Search Service</title>
+    <title>Бесплатный API поиска в интернете - Многопровайдерный поисковый сервис</title>
     <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
@@ -13,7 +13,7 @@
         <div class="container">
             <a class="navbar-brand" href="/">
                 <i data-feather="search" class="me-2"></i>
-                Free Search API
+                Бесплатный Поиск API
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -21,13 +21,13 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="/">Home</a>
+                        <a class="nav-link active" href="/">Главная</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/docs">Documentation</a>
+                        <a class="nav-link" href="/docs">Документация</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#api-test">Test API</a>
+                        <a class="nav-link" href="#api-test">Тестировать API</a>
                     </li>
                 </ul>
             </div>
@@ -41,20 +41,20 @@
                 <div class="row align-items-center">
                     <div class="col-lg-6">
                         <h1 class="display-4 fw-bold mb-4">
-                            Free Web Search API
+                            Бесплатный API поиска в интернете
                         </h1>
                         <p class="lead mb-4">
-                            Integrate powerful web search capabilities into your chat applications and projects. 
-                            Powered by DuckDuckGo, completely free, no API keys required.
+                            Интегрируйте мощные возможности поиска в ваши чат-приложения и проекты. 
+                            Работает через 4 бесплатных провайдера, API ключи не нужны, полностью бесплатно.
                         </p>
                         <div class="d-flex gap-3 flex-wrap">
                             <a href="#api-test" class="btn btn-primary btn-lg">
                                 <i data-feather="play-circle" class="me-2"></i>
-                                Try API
+                                Попробовать API
                             </a>
                             <a href="/docs" class="btn btn-outline-secondary btn-lg">
                                 <i data-feather="book-open" class="me-2"></i>
-                                Documentation
+                                Документация
                             </a>
                         </div>
                     </div>
@@ -62,16 +62,16 @@
                         <div class="feature-card p-4 rounded">
                             <h3 class="h5 mb-3">
                                 <i data-feather="zap" class="me-2 text-warning"></i>
-                                Quick Start
+                                Быстрый старт
                             </h3>
                             <div class="code-block">
-                                <pre><code># GET Request
-curl "{{ request.host_url }}api/search?q=your+search+query"
+                                <pre><code># GET запрос
+curl "{{ request.host_url }}api/search?q=ваш+поисковый+запрос"
 
-# POST Request
+# POST запрос
 curl -X POST "{{ request.host_url }}api/search" \
   -H "Content-Type: application/json" \
-  -d '{"query": "your search query"}'</code></pre>
+  -d '{"query": "ваш поисковый запрос"}'</code></pre>
                             </div>
                         </div>
                     </div>
@@ -84,9 +84,9 @@ curl -X POST "{{ request.host_url }}api/search" \
             <div class="container">
                 <div class="row">
                     <div class="col-lg-8 mx-auto text-center mb-5">
-                        <h2 class="h2 mb-3">Why Choose Our Search API?</h2>
+                        <h2 class="h2 mb-3">Почему выбрать наш поисковый API?</h2>
                         <p class="text-muted">
-                            Built for developers who need reliable, fast, and free web search capabilities.
+                            Создан для разработчиков, которым нужен надёжный, быстрый и бесплатный поиск в интернете.
                         </p>
                     </div>
                 </div>
@@ -96,8 +96,8 @@ curl -X POST "{{ request.host_url }}api/search" \
                             <div class="feature-icon mb-3">
                                 <i data-feather="dollar-sign" class="text-success"></i>
                             </div>
-                            <h4 class="h5 mb-2">100% Free</h4>
-                            <p class="text-muted small">No API keys, no subscriptions, no hidden costs. Just reliable search.</p>
+                            <h4 class="h5 mb-2">100% Бесплатно</h4>
+                            <p class="text-muted small">Никаких API ключей, подписок, скрытых платежей. Только надёжный поиск.</p>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
@@ -105,8 +105,8 @@ curl -X POST "{{ request.host_url }}api/search" \
                             <div class="feature-icon mb-3">
                                 <i data-feather="zap" class="text-warning"></i>
                             </div>
-                            <h4 class="h5 mb-2">Fast Response</h4>
-                            <p class="text-muted small">Optimized with caching and rate limiting for excellent performance.</p>
+                            <h4 class="h5 mb-2">Быстрый ответ</h4>
+                            <p class="text-muted small">Оптимизирован с кэшированием и контролем скорости для отличной производительности.</p>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
@@ -114,8 +114,8 @@ curl -X POST "{{ request.host_url }}api/search" \
                             <div class="feature-icon mb-3">
                                 <i data-feather="shield" class="text-info"></i>
                             </div>
-                            <h4 class="h5 mb-2">Privacy Focused</h4>
-                            <p class="text-muted small">Powered by DuckDuckGo - no tracking, complete privacy protection.</p>
+                            <h4 class="h5 mb-2">Приватность</h4>
+                            <p class="text-muted small">4 провайдера включая DuckDuckGo - никакого отслеживания, полная защита приватности.</p>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
@@ -123,8 +123,8 @@ curl -X POST "{{ request.host_url }}api/search" \
                             <div class="feature-icon mb-3">
                                 <i data-feather="globe" class="text-primary"></i>
                             </div>
-                            <h4 class="h5 mb-2">CORS Enabled</h4>
-                            <p class="text-muted small">Ready for frontend integration with full cross-origin support.</p>
+                            <h4 class="h5 mb-2">CORS включён</h4>
+                            <p class="text-muted small">Готов для интеграции с фронтендом, полная поддержка cross-origin запросов.</p>
                         </div>
                     </div>
                 </div>
@@ -140,54 +140,54 @@ curl -X POST "{{ request.host_url }}api/search" \
                             <div class="card-header">
                                 <h3 class="h4 mb-0">
                                     <i data-feather="terminal" class="me-2"></i>
-                                    Test the API
+                                    Тестировать API
                                 </h3>
                             </div>
                             <div class="card-body">
                                 <form id="search-form">
                                     <div class="row g-3">
                                         <div class="col-md-8">
-                                            <label for="search-query" class="form-label">Search Query</label>
+                                            <label for="search-query" class="form-label">Поисковый запрос</label>
                                             <input type="text" class="form-control" id="search-query" 
-                                                   placeholder="Enter your search query..." required>
+                                                   placeholder="Введите ваш поисковый запрос..." required>
                                         </div>
                                         <div class="col-md-4">
-                                            <label for="max-results" class="form-label">Max Results</label>
+                                            <label for="max-results" class="form-label">Макс. результатов</label>
                                             <select class="form-select" id="max-results">
-                                                <option value="5">5 results</option>
-                                                <option value="10" selected>10 results</option>
-                                                <option value="20">20 results</option>
+                                                <option value="5">5 результатов</option>
+                                                <option value="10" selected>10 результатов</option>
+                                                <option value="20">20 результатов</option>
                                             </select>
                                         </div>
                                     </div>
                                     <div class="row g-3 mt-2">
                                         <div class="col-md-6">
-                                            <label for="region" class="form-label">Region</label>
+                                            <label for="region" class="form-label">Регион</label>
                                             <select class="form-select" id="region">
-                                                <option value="wt-wt">Worldwide</option>
-                                                <option value="us-en">United States</option>
-                                                <option value="uk-en">United Kingdom</option>
-                                                <option value="de-de">Germany</option>
-                                                <option value="fr-fr">France</option>
+                                                <option value="wt-wt">Весь мир</option>
+                                                <option value="ru-ru">Россия</option>
+                                                <option value="us-en">США</option>
+                                                <option value="uk-en">Великобритания</option>
+                                                <option value="de-de">Германия</option>
                                             </select>
                                         </div>
                                         <div class="col-md-6">
-                                            <label for="safesearch" class="form-label">Safe Search</label>
+                                            <label for="safesearch" class="form-label">Безопасный поиск</label>
                                             <select class="form-select" id="safesearch">
-                                                <option value="strict">Strict</option>
-                                                <option value="moderate" selected>Moderate</option>
-                                                <option value="off">Off</option>
+                                                <option value="strict">Строгий</option>
+                                                <option value="moderate" selected>Умеренный</option>
+                                                <option value="off">Выключен</option>
                                             </select>
                                         </div>
                                     </div>
                                     <div class="mt-4">
                                         <button type="submit" class="btn btn-primary" id="search-btn">
                                             <i data-feather="search" class="me-2"></i>
-                                            Search
+                                            Поиск
                                         </button>
                                         <button type="button" class="btn btn-outline-secondary ms-2" id="clear-btn">
                                             <i data-feather="x" class="me-2"></i>
-                                            Clear
+                                            Очистить
                                         </button>
                                     </div>
                                 </form>
@@ -198,7 +198,7 @@ curl -X POST "{{ request.host_url }}api/search" \
                         <div id="results-section" class="mt-4" style="display: none;">
                             <div class="card">
                                 <div class="card-header d-flex justify-content-between align-items-center">
-                                    <h4 class="h5 mb-0">Search Results</h4>
+                                    <h4 class="h5 mb-0">Результаты поиска</h4>
                                     <small class="text-muted" id="results-meta"></small>
                                 </div>
                                 <div class="card-body">
@@ -212,7 +212,7 @@ curl -X POST "{{ request.host_url }}api/search" \
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
-                            <p class="mt-2 text-muted">Searching...</p>
+                            <p class="mt-2 text-muted">Поиск...</p>
                         </div>
                     </div>
                 </div>
@@ -224,7 +224,7 @@ curl -X POST "{{ request.host_url }}api/search" \
             <div class="container">
                 <div class="row">
                     <div class="col-lg-10 mx-auto">
-                        <h2 class="h2 text-center mb-5">Integration Examples</h2>
+                        <h2 class="h2 text-center mb-5">Примеры интеграции</h2>
                         <div class="row g-4">
                             <div class="col-lg-6">
                                 <div class="card h-100">
@@ -236,7 +236,7 @@ curl -X POST "{{ request.host_url }}api/search" \
                                     </div>
                                     <div class="card-body">
                                         <div class="code-block">
-                                            <pre><code>// Using fetch API
+                                            <pre><code>// Использование fetch API
 const searchWeb = async (query) => {
     const response = await fetch('{{ request.host_url }}api/search', {
         method: 'POST',
@@ -248,8 +248,8 @@ const searchWeb = async (query) => {
     return await response.json();
 };
 
-// Usage
-const results = await searchWeb('AI chatbots');</code></pre>
+// Использование
+const results = await searchWeb('ИИ чат-боты');</code></pre>
                                         </div>
                                     </div>
                                 </div>
@@ -275,8 +275,8 @@ def search_web(query, max_results=10):
     response = requests.post(url, json=data)
     return response.json()
 
-# Usage
-results = search_web('machine learning')</code></pre>
+# Использование
+results = search_web('машинное обучение')</code></pre>
                                         </div>
                                     </div>
                                 </div>
@@ -293,12 +293,12 @@ results = search_web('machine learning')</code></pre>
             <div class="row">
                 <div class="col-md-6">
                     <p class="mb-0 text-muted">
-                        &copy; 2025 Free Search API. Built with ❤️ for developers.
+                        &copy; 2025 Бесплатный Поиск API. Создано с ❤️ для разработчиков.
                     </p>
                 </div>
                 <div class="col-md-6 text-md-end">
                     <p class="mb-0 text-muted">
-                        Powered by <a href="https://duckduckgo.com" class="text-decoration-none">DuckDuckGo</a>
+                        Работает через <a href="https://duckduckgo.com" class="text-decoration-none">DuckDuckGo</a>, SearX, Bing, Yandex
                     </p>
                 </div>
             </div>
