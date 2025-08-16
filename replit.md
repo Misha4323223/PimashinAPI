@@ -7,6 +7,16 @@ This repository contains a Free Web Search API built with Flask that provides we
 Preferred communication style: Simple, everyday language.
 Interface language: Russian - all UI elements, messages, and examples translated to Russian.
 
+# Recent Changes
+
+## Language Optimization (August 2025)
+- Resolved Chinese search results issue by implementing Russian language detection
+- Added automatic query optimization for Russian content 
+- Yandex provider prioritized for Russian-language queries
+- Russian region (ru-ru) set as default instead of worldwide
+- All search providers configured with Russian language parameters
+- Enhanced search queries with Russian site filters (site:ru, site:рф, lang:ru)
+
 # System Architecture
 
 ## Web Framework

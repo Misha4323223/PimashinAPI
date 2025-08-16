@@ -5,6 +5,7 @@ import requests
 import json
 from urllib.parse import quote
 import random
+import re
 
 class SearchService:
     """Service class for handling multiple search providers with fallback"""
@@ -20,6 +21,12 @@ class SearchService:
         ]
         self.current_provider_index = 0
         self.provider_cooldown = {}
+        
+        # Russian language detection patterns
+        self.russian_patterns = [
+            re.compile(r'[а-яё]', re.IGNORECASE),
+            re.compile(r'[А-ЯЁ]')
+        ]
         
         # Public SearX instances (проверенные рабочие)
         self.searx_instances = [
@@ -64,6 +71,19 @@ class SearchService:
         # If all providers on cooldown, use the first one anyway
         return self.search_providers[0]
 
+    def _is_russian_query(self, query):
+        """Check if query contains Russian characters"""
+        for pattern in self.russian_patterns:
+            if pattern.search(query):
+                return True
+        return False
+    
+    def _optimize_query_for_russian(self, query):
+        """Optimize query for Russian content if it contains Russian text"""
+        if self._is_russian_query(query):
+            return f"{query} (site:ru OR site:рф OR lang:ru)"
+        return query
+
     def _search_with_duckduckgo(self, query, max_results, region, safesearch):
         """Search using DuckDuckGo"""
         try:
@@ -80,7 +100,7 @@ class SearchService:
                     safesearch=safesearch,
                     max_results=max_results,
                     timelimit=None,
-                    backend='api'
+                    backend='lite'
                 ))
             
             formatted_results = []
@@ -120,13 +140,13 @@ class SearchService:
             }
             
             params = {
-                'q': query,
+                'q': query + ' site:ru OR site:рф OR lang:ru',
                 'format': 'json',
                 'categories': 'general',
-                'engines': 'google,bing,yandex,startpage',
+                'engines': 'yandex,google,bing',
                 'safesearch': '1' if safesearch == 'strict' else '0',
                 'time_range': '',
-                'language': 'ru-RU'
+                'language': 'ru'
             }
             
             response = requests.get(
@@ -177,9 +197,10 @@ class SearchService:
             
             # Bing search URL with Russian language
             safe_param = 'strict' if safesearch == 'strict' else 'moderate'
-            # Set Russian market and language for better results
+            # Add Russian language priority to query and set market
+            enhanced_query = f"{query} lang:ru OR site:ru OR site:рф"
             mkt = 'ru-RU' if region in ['ru-ru', 'wt-wt'] else 'en-US'
-            url = f"https://www.bing.com/search?q={quote(query)}&count={max_results}&safesearch={safe_param}&mkt={mkt}&setlang=ru"
+            url = f"https://www.bing.com/search?q={quote(enhanced_query)}&count={max_results}&safesearch={safe_param}&mkt={mkt}&setlang=ru&cc=ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -244,8 +265,9 @@ class SearchService:
             
             # Yandex search URL - better for Russian content
             safe_param = '1' if safesearch == 'strict' else '0'
-            # Use yandex.ru for better Russian results
-            url = f"https://yandex.ru/search/?text={quote(query)}&numdoc={max_results}&family={safe_param}&lr=225"
+            # Use yandex.ru with Russian region settings - best for Russian content
+            enhanced_query = f"{query} lang:ru"
+            url = f"https://yandex.ru/search/?text={quote(enhanced_query)}&numdoc={max_results}&family={safe_param}&lr=225&lang=ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -304,6 +326,12 @@ class SearchService:
             list: List of search results or None if all providers fail
         """
         self.logger.info(f"Starting search for: {query}")
+        
+        # Optimize query for Russian content
+        optimized_query = self._optimize_query_for_russian(query)
+        if optimized_query != query:
+            self.logger.info(f"Russian text detected, optimized query: {optimized_query}")
+            query = optimized_query
         
         # Try providers in order until one succeeds
         attempts = 0
