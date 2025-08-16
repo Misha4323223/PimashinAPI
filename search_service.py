@@ -258,52 +258,37 @@ class SearchService:
                 
         except Exception as e:
             self.logger.error(f"Yandex scraper error: {str(e)}")
-            self._set_provider_cooldown('yandex_scraper', 5)  # Короткий таймаут для Yandex
+            self._set_provider_cooldown('yandex_scraper', 10)
             return None
 
     def _parse_yandex_results(self, html, max_results):
         """Parse Yandex HTML results"""
         import re
-        from html import unescape
         
         results = []
         
-        # Улучшенные регулярные выражения для Yandex 2025
-        patterns = [
-            # Основной паттерн
-            r'<h2[^>]*class="[^"]*OrganicTitle[^"]*"[^>]*>.*?<a[^>]*href="([^"]*)"[^>]*>([^<]+(?:<[^/][^>]*>[^<]*</[^>]*>[^<]*)*)</a>.*?</h2>.*?<div[^>]*class="[^"]*text[^"]*"[^>]*>([^<]*(?:<[^/][^>]*>[^<]*</[^>]*>[^<]*)*)</div>',
-            # Альтернативный паттерн
-            r'<div[^>]*class="[^"]*organic[^"]*"[^>]*>.*?<a[^>]*href="([^"]*)"[^>]*>.*?<h2[^>]*>([^<]+(?:<[^/][^>]*>[^<]*</[^>]*>[^<]*)*)</h2>.*?</a>.*?<div[^>]*>([^<]*(?:<[^/][^>]*>[^<]*</[^>]*>[^<]*)*)</div>',
-            # Простой паттерн
-            r'href="([^"]*)"[^>]*>.*?<.*?>([^<]{10,100})</.*?>.*?<.*?>([^<]{20,200})</.*?>'
-        ]
+        # Регулярные выражения для Yandex
+        result_pattern = r'<div class="OrganicTitle[^"]*"[^>]*><a[^>]*href="([^"]*)"[^>]*><b>([^<]*)</b>([^<]*)</a></div>[^<]*<div class="OrganicTextContentSpan[^"]*">([^<]*)</div>'
         
-        for pattern in patterns:
-            matches = re.findall(pattern, html, re.IGNORECASE | re.DOTALL)
-            if matches:
-                for i, (url, title, snippet) in enumerate(matches[:max_results]):
-                    # Очистка HTML тегов и декодирование
-                    title = re.sub(r'<[^>]+>', '', title).strip()
-                    snippet = re.sub(r'<[^>]+>', '', snippet).strip()
-                    title = unescape(title)
-                    snippet = unescape(snippet)
-                    
-                    if title and url and len(title) > 5 and len(snippet) > 10:
-                        # Проверяем, что URL валидный
-                        if not url.startswith('http'):
-                            continue
-                            
-                        results.append({
-                            'title': title[:200],  # Ограничиваем длину
-                            'url': url,
-                            'snippet': snippet[:300],
-                            'source': 'Yandex'
-                        })
-                        
-                if results:
-                    break
+        matches = re.findall(result_pattern, html, re.IGNORECASE | re.DOTALL)
         
-        return results[:max_results]
+        for i, (url, title_bold, title_rest, snippet) in enumerate(matches[:max_results]):
+            title = (title_bold + title_rest).strip()
+            snippet = snippet.strip()
+            
+            # Очистка HTML тегов
+            title = re.sub(r'<[^>]+>', '', title).strip()
+            snippet = re.sub(r'<[^>]+>', '', snippet).strip()
+            
+            if title and url:
+                results.append({
+                    'title': title,
+                    'url': url,
+                    'snippet': snippet,
+                    'source': 'Yandex (scraper)'
+                })
+        
+        return results
 
     def search(self, query, max_results=10, region='wt-wt', safesearch='moderate'):
         """
@@ -319,10 +304,6 @@ class SearchService:
             list: List of search results or None if all providers fail
         """
         self.logger.info(f"Starting search for: {query}")
-        
-        # Cleanup expired cooldowns
-        current_time = time.time()
-        self.provider_cooldown = {k: v for k, v in self.provider_cooldown.items() if v > current_time}
         
         # Try providers in order until one succeeds
         attempts = 0
