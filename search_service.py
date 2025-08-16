@@ -15,9 +15,9 @@ class SearchService:
         # Prioritize Yandex and Russian-friendly providers
         self.search_providers = [
             'yandex_scraper',
-            'duckduckgo', 
             'searx_public',
-            'bing_scraper'
+            'bing_scraper',
+            'duckduckgo'
         ]
         self.current_provider_index = 0
         self.provider_cooldown = {}
@@ -83,18 +83,52 @@ class SearchService:
         # Don't modify the query here - let each provider handle it appropriately
         return query
 
+    def _filter_russian_results(self, results, query):
+        """Filter results to prioritize Russian content"""
+        if not self._is_russian_query(query):
+            return results
+            
+        russian_results = []
+        english_results = []
+        
+        for result in results:
+            title = result.get('title', '').lower()
+            snippet = result.get('snippet', '').lower()
+            url = result.get('url', '').lower()
+            
+            # Check if result contains Russian text or is from Russian domains
+            has_russian = (
+                any(pattern.search(title + snippet) for pattern in self.russian_patterns) or
+                '.ru' in url or '.рф' in url or 
+                'russia' in url or 'russian' in url
+            )
+            
+            if has_russian:
+                russian_results.append(result)
+            else:
+                english_results.append(result)
+        
+        # Return Russian results first, then English
+        return russian_results + english_results
+
     def _search_with_duckduckgo(self, query, max_results, region, safesearch):
-        """Search using DuckDuckGo"""
+        """Search using DuckDuckGo with Russian language enforcement"""
         try:
             self.logger.info(f"Trying DuckDuckGo for: {query}")
             
-            # Set Russian region by default if worldwide
-            if region == 'wt-wt':
-                region = 'ru-ru'
+            # Force Russian region for all queries to avoid Chinese results
+            region = 'ru-ru'
+            
+            # Add explicit Russian language filters to query
+            enhanced_query = query
+            if self._is_russian_query(query):
+                enhanced_query = f'"{query}" (site:ru OR site:рф OR inurl:ru OR lang:russian)'
+            
+            self.logger.info(f"Enhanced query for DDG: {enhanced_query}")
             
             with DDGS() as ddgs:
                 search_results = list(ddgs.text(
-                    keywords=query,
+                    keywords=enhanced_query,
                     region=region,
                     safesearch=safesearch,
                     max_results=max_results,
@@ -112,7 +146,9 @@ class SearchService:
                 }
                 formatted_results.append(formatted_result)
             
-            return formatted_results
+            # Filter and prioritize Russian results
+            filtered_results = self._filter_russian_results(formatted_results, query)
+            return filtered_results
             
         except Exception as e:
             self.logger.error(f"DuckDuckGo search error: {str(e)}")
@@ -138,19 +174,20 @@ class SearchService:
                 'Upgrade-Insecure-Requests': '1'
             }
             
-            # For Russian queries, enhance with site filters
+            # Enhanced query for Russian content
             search_query = query
             if self._is_russian_query(query):
-                search_query = f"{query} site:ru OR site:рф"
+                search_query = f'"{query}" site:ru OR site:рф'
             
             params = {
                 'q': search_query,
                 'format': 'json',
                 'categories': 'general',
-                'engines': 'yandex,google,bing',
+                'engines': 'yandex,google',  # Remove Bing from SearX to avoid Chinese results
                 'safesearch': '1' if safesearch == 'strict' else '0',
                 'time_range': '',
-                'language': 'ru'
+                'language': 'ru-RU',
+                'locale': 'ru'
             }
             
             response = requests.get(
@@ -201,13 +238,13 @@ class SearchService:
             
             # Bing search URL with Russian language
             safe_param = 'strict' if safesearch == 'strict' else 'moderate'
-            # For Russian queries, prioritize Russian sites
+            # For Russian queries, strongly enforce Russian sites
             search_query = query
             if self._is_russian_query(query):
-                search_query = f"{query} site:ru OR site:рф"
+                search_query = f'"{query}" (site:ru OR site:рф OR inurl:ru)'
             
-            mkt = 'ru-RU' if region in ['ru-ru', 'wt-wt'] else 'en-US'
-            url = f"https://www.bing.com/search?q={quote(search_query)}&count={max_results}&safesearch={safe_param}&mkt={mkt}&setlang=ru&cc=ru"
+            # Force Russian market and country
+            url = f"https://www.bing.com/search?q={quote(search_query)}&count={max_results}&safesearch={safe_param}&mkt=ru-RU&setlang=ru&cc=ru&lr=lang_ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -263,11 +300,11 @@ class SearchService:
             headers = {
                 'User-Agent': user_agent,
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-                'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8',
+                'Accept-Language': 'ru-RU,ru;q=1.0,en;q=0.5',  # Prioritize Russian strongly
                 'Accept-Encoding': 'gzip, deflate, br',
                 'DNT': '1',
                 'Connection': 'keep-alive',
-                'Cookie': 'SRCHHPGUSR=SRCHLANG=ru'
+                'Cookie': 'SRCHLANG=ru; SRCHHPGUSR=SRCHLANG=ru'
             }
             
             # Yandex search URL - better for Russian content
@@ -373,8 +410,10 @@ class SearchService:
                     continue
                 
                 if results and len(results) > 0:
-                    self.logger.info(f"Successfully found {len(results)} results using {provider}")
-                    return results
+                    # Filter results for Russian content if it's a Russian query
+                    filtered_results = self._filter_russian_results(results, query)
+                    self.logger.info(f"Successfully found {len(filtered_results)} results using {provider}")
+                    return filtered_results
                 
             except Exception as e:
                 self.logger.error(f"Provider {provider} failed: {str(e)}")
