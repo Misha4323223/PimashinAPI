@@ -13,12 +13,9 @@ class SearchService:
     
     def __init__(self):
         self.logger = logging.getLogger(__name__)
-        # Use multiple providers with Russian content enhancement
+        # Only use reliable Russian content providers
         self.search_providers = [
-            'russian_search',
-            'searx_public',
-            'duckduckgo',
-            'bing_scraper'
+            'russian_search'  # Only use our specialized Russian provider
         ]
         
         # Initialize Russian search provider
@@ -406,11 +403,9 @@ class SearchService:
                 elif provider == 'yandex_scraper':
                     results = self._search_with_yandex_scraper(query, max_results, region, safesearch)
                 elif provider == 'duckduckgo':
-                    # Skip DuckDuckGo for Russian queries as it returns wrong language results
-                    if self._is_russian_query(query):
-                        self.logger.info("Skipping DuckDuckGo for Russian query")
-                        continue
-                    results = self._search_with_duckduckgo(query, max_results, region, safesearch)
+                    # Skip DuckDuckGo entirely as it consistently returns wrong language results
+                    self.logger.info("Skipping DuckDuckGo - language issues")
+                    continue
                 elif provider == 'bing_scraper':
                     results = self._search_with_bing_scraper(query, max_results, region, safesearch)
                 else:
