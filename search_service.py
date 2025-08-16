@@ -11,11 +11,12 @@ class SearchService:
     
     def __init__(self):
         self.logger = logging.getLogger(__name__)
+        # Prioritize Yandex and Russian-friendly providers
         self.search_providers = [
-            'duckduckgo',
+            'yandex_scraper',
+            'duckduckgo', 
             'searx_public',
-            'bing_scraper',
-            'yandex_scraper'
+            'bing_scraper'
         ]
         self.current_provider_index = 0
         self.provider_cooldown = {}
@@ -68,12 +69,18 @@ class SearchService:
         try:
             self.logger.info(f"Trying DuckDuckGo for: {query}")
             
+            # Set Russian region by default if worldwide
+            if region == 'wt-wt':
+                region = 'ru-ru'
+            
             with DDGS() as ddgs:
                 search_results = list(ddgs.text(
                     keywords=query,
                     region=region,
                     safesearch=safesearch,
-                    max_results=max_results
+                    max_results=max_results,
+                    timelimit=None,
+                    backend='api'
                 ))
             
             formatted_results = []
@@ -116,10 +123,10 @@ class SearchService:
                 'q': query,
                 'format': 'json',
                 'categories': 'general',
-                'engines': 'google,bing,startpage,yahoo',
+                'engines': 'google,bing,yandex,startpage',
                 'safesearch': '1' if safesearch == 'strict' else '0',
                 'time_range': '',
-                'language': 'auto'
+                'language': 'ru-RU'
             }
             
             response = requests.get(
@@ -168,9 +175,11 @@ class SearchService:
                 'Upgrade-Insecure-Requests': '1'
             }
             
-            # Bing search URL
+            # Bing search URL with Russian language
             safe_param = 'strict' if safesearch == 'strict' else 'moderate'
-            url = f"https://www.bing.com/search?q={quote(query)}&count={max_results}&safesearch={safe_param}"
+            # Set Russian market and language for better results
+            mkt = 'ru-RU' if region in ['ru-ru', 'wt-wt'] else 'en-US'
+            url = f"https://www.bing.com/search?q={quote(query)}&count={max_results}&safesearch={safe_param}&mkt={mkt}&setlang=ru"
             
             response = requests.get(url, headers=headers, timeout=10)
             
@@ -229,12 +238,14 @@ class SearchService:
                 'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8',
                 'Accept-Encoding': 'gzip, deflate, br',
                 'DNT': '1',
-                'Connection': 'keep-alive'
+                'Connection': 'keep-alive',
+                'Cookie': 'SRCHHPGUSR=SRCHLANG=ru'
             }
             
-            # Yandex search URL
+            # Yandex search URL - better for Russian content
             safe_param = '1' if safesearch == 'strict' else '0'
-            url = f"https://yandex.com/search/?text={quote(query)}&numdoc={max_results}&family={safe_param}"
+            # Use yandex.ru for better Russian results
+            url = f"https://yandex.ru/search/?text={quote(query)}&numdoc={max_results}&family={safe_param}&lr=225"
             
             response = requests.get(url, headers=headers, timeout=10)
             
